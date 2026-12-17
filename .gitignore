@@ -1,0 +1,34 @@
+# Local harness config — may contain API keys / endpoint details. Never commit.
+# (The template harness/config.example.json stays tracked; keep real values out of it.)
+harness/config.json
+harness/config.*.json
+!harness/config.example.json
+!harness/config.pool.example.json
+!harness/config.pool.local.example.json
+
+# Audit outputs (produced in target repos; ignored here in case this repo is itself audited)
+audit-notes/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Standalone injection-scan output: it quotes target text
+injection-scan*.json
+
+# Backend benchmark output (harness/bench.py)
+harness/bench/results/
+harness/bench/cache/
+scorecard/results/
+
+# Atlas build intermediates (atlas/build.py enrich/batches)
+atlas/work/
+
+# PR review clones, thread snapshots and runs (harness/pr_review.py)
+harness/pr-cache/
+
+# Hand reviews of real audit results: kept locally, never published
+triage/
+
+# Audit run output (the default notes root sits beside the target; tests write here too)
+audits/

@@ -1,0 +1,715 @@
+{
+ "version": 1,
+ "note": "Atlas classes reuse scorecard/build_items.py TAXONOMY (plus physical-hardware). 'rules' names each failure-mode bullet of reference/PRINCIPLES.md so a label can point at the exact bullet; TX-nn and FM-xx ids from TX_SEMANTICS.md and ENTROPY_TAXONOMY.md are also valid rule_refs. 'shape_aliases' maps shapes the labellers proposed under 'other' (category/slug) onto shapes added to the taxonomy after labelling; build.py merge applies it.",
+ "coverage": {
+  "covered": "a named failure mode, TX or FM entry describes this mechanism, and a sweep or phase task targets it",
+  "partial": "the principle covers the area but names no such mechanism, or the recipe misses the language or idiom",
+  "gap": "no rule text addresses the mechanism",
+  "out-of-scope": "hardware, process, or logic not visible in source"
+ },
+ "fork_families": [
+  [
+   "trezor-firmware",
+   "keepkey-firmware"
+  ],
+  [
+   "coldcard-firmware",
+   "passport2"
+  ],
+  [
+   "krux",
+   "Kern"
+  ],
+  [
+   "seedsigner-stock",
+   "seedsigner-shieldsigner"
+  ],
+  [
+   "keycard-shell",
+   "status-keycard"
+  ],
+  [
+   "satochip",
+   "satodime",
+   "seedkeeper"
+  ],
+  [
+   "specter-diy",
+   "specter-javacard"
+  ]
+ ],
+ "categories": {
+  "tx-bitcoin": {
+   "desc": "Bitcoin transaction semantics, policy and accounting",
+   "principles": [
+    "P-18",
+    "P-17",
+    "P-16"
+   ],
+   "sweeps": [
+    "SW-18",
+    "SW-17"
+   ],
+   "refs": [
+    "TX-01..TX-30"
+   ],
+   "shapes": [
+    "change-ownership",
+    "input-amount-unverified",
+    "accounting-partition",
+    "multisig-cosigner-policy",
+    "descriptor-policy-registration",
+    "sighash-flag",
+    "timelock-hidden",
+    "fee-computation",
+    "psbt-structure",
+    "address-encoding",
+    "foreign-input-mixing",
+    "message-signing-bip322",
+    "spending-policy-enforcement",
+    "signing-preimage-serialization",
+    "payment-request-binding"
+   ]
+  },
+  "tx-other-chains": {
+   "desc": "Signing semantics for non-Bitcoin chains (EVM, Solana, Cosmos, ...)",
+   "principles": [
+    "P-18",
+    "P-16",
+    "P-17"
+   ],
+   "sweeps": [
+    "SW-18"
+   ],
+   "refs": [],
+   "shapes": [
+    "evm-calldata-display",
+    "eip712-typed-data",
+    "chain-id-replay",
+    "token-contract-metadata",
+    "solana-instruction-accounts",
+    "cosmos-msg-fields",
+    "monero-outputs",
+    "liquid-assets",
+    "cardano-utxo",
+    "utxo-altcoin-amounts",
+    "blind-sign-gate",
+    "generic-wrong-field-signed",
+    "exchange-contract-binding",
+    "address-checksum",
+    "payment-request-binding"
+   ]
+  },
+  "display-integrity": {
+   "desc": "What the user sees differs from what is signed or true",
+   "principles": [
+    "P-18"
+   ],
+   "sweeps": [
+    "SW-18"
+   ],
+   "refs": [
+    "TX-10",
+    "TX-15"
+   ],
+   "shapes": [
+    "truncated-or-elided-field",
+    "unicode-confusable-or-control-char",
+    "host-supplied-display-text",
+    "field-not-displayed",
+    "wrong-unit-or-decimals",
+    "wrong-account-or-path-shown",
+    "overflow-on-render",
+    "address-legibility"
+   ]
+  },
+  "security-claims": {
+   "desc": "A screen or document claims a security property the code does not deliver",
+   "principles": [
+    "P-18"
+   ],
+   "sweeps": [
+    "SW-18"
+   ],
+   "refs": [
+    "FM-X1"
+   ],
+   "shapes": [
+    "check-shown-before-run",
+    "docs-claim-false",
+    "warning-missing-or-wrong"
+   ]
+  },
+  "review-sign-binding": {
+   "desc": "The approved object can change, or be re-parsed, before signing",
+   "principles": [
+    "P-18",
+    "P-20"
+   ],
+   "sweeps": [
+    "SW-18"
+   ],
+   "refs": [
+    "TX-12"
+   ],
+   "shapes": [
+    "toctou-staged-object",
+    "reparse-divergence",
+    "modifiability-not-relocked",
+    "approval-not-bound-to-hash"
+   ]
+  },
+  "session-workflow-mode": {
+   "desc": "Sessions, concurrent workflows, duress/decoy/temporary modes, stale authorization",
+   "principles": [
+    "P-19",
+    "P-18"
+   ],
+   "sweeps": [
+    "SW-19"
+   ],
+   "refs": [],
+   "shapes": [
+    "stale-unlock-or-session",
+    "concurrent-workflow-race",
+    "duress-decoy-leak",
+    "temporary-or-ephemeral-seed-mode",
+    "state-machine-skip",
+    "lock-on-idle-missing"
+   ]
+  },
+  "authz-pin": {
+   "desc": "PIN, 2FA, consent and authorization gates",
+   "principles": [
+    "P-19",
+    "P-10"
+   ],
+   "sweeps": [
+    "SW-19",
+    "SW-10"
+   ],
+   "refs": [],
+   "shapes": [
+    "missing-consent-or-pin-gate",
+    "pin-counter-reset",
+    "pin-compare-timing",
+    "wipe-threshold",
+    "2fa-bypass",
+    "privileged-command-unauth",
+    "factory-reset-authorization",
+    "credential-policy",
+    "pin-entry-observation"
+   ]
+  },
+  "fail-open": {
+   "desc": "A check exists but decides nothing: assert-only, ignored result, missing return, stub, inverted compare",
+   "principles": [
+    "P-03"
+   ],
+   "sweeps": [
+    "SW-03"
+   ],
+   "refs": [],
+   "shapes": [
+    "assert-only",
+    "error-without-return",
+    "ignored-return-value",
+    "stub-validator",
+    "inverted-comparator",
+    "exception-swallowed",
+    "default-allow"
+   ]
+  },
+  "entropy": {
+   "desc": "Entropy sources, health, mixing and seed generation",
+   "principles": [
+    "P-03",
+    "P-04",
+    "P-05",
+    "P-16",
+    "P-17"
+   ],
+   "sweeps": [
+    "SW-03",
+    "SW-04",
+    "SW-05"
+   ],
+   "refs": [
+    "FM-*"
+   ],
+   "shapes": [
+    "source-disabled-or-dead",
+    "prng-fallback",
+    "bad-mixing",
+    "health-test",
+    "user-entropy-accounting",
+    "modulo-or-truncation-bias",
+    "rng-error-ignored"
+   ]
+  },
+  "secret-lifetime": {
+   "desc": "Secrets left in memory, logs or storage",
+   "principles": [
+    "P-07",
+    "P-09",
+    "P-12"
+   ],
+   "sweeps": [
+    "SW-07",
+    "SW-09"
+   ],
+   "refs": [
+    "FM-A11"
+   ],
+   "shapes": [
+    "no-zeroize",
+    "elidable-wipe",
+    "copy-on-realloc",
+    "secret-in-log",
+    "secret-in-storage-or-cache",
+    "immutable-python-bytes",
+    "secret-on-exit-path",
+    "secret-on-screen"
+   ]
+  },
+  "memory-safety": {
+   "desc": "Native bounds, overflow and lifetime defects",
+   "principles": [
+    "P-08",
+    "P-11",
+    "P-14",
+    "P-09"
+   ],
+   "sweeps": [
+    "SW-08",
+    "SW-11",
+    "SW-14"
+   ],
+   "refs": [],
+   "shapes": [
+    "length-field-trusted",
+    "integer-overflow-underflow",
+    "unbounded-copy",
+    "off-by-one",
+    "uninitialized-read",
+    "use-after-free-or-lifetime",
+    "null-deref",
+    "stack-exhaustion",
+    "unsafe-ffi-boundary",
+    "format-string",
+    "alignment-ub",
+    "type-confusion",
+    "undefined-behaviour",
+    "data-race",
+    "memory-region-overlap"
+   ]
+  },
+  "parser-resource": {
+   "desc": "Parser strictness and resource exhaustion on hostile input",
+   "principles": [
+    "P-23",
+    "P-18",
+    "P-08",
+    "P-03"
+   ],
+   "sweeps": [
+    "SW-23",
+    "SW-03"
+   ],
+   "refs": [
+    "TX-27",
+    "TX-30"
+   ],
+   "shapes": [
+    "qr-ur-fragments",
+    "cbor-protobuf-depth-size",
+    "psbt-or-tx-container",
+    "sd-file-parse",
+    "usb-message-framing",
+    "nfc-apdu-tlv",
+    "panic-on-malformed",
+    "non-canonical-accepted",
+    "unbounded-allocation",
+    "resource-leak"
+   ]
+  },
+  "hostile-peripheral": {
+   "desc": "Responses from a secure element, co-processor, card or radio trusted without checks",
+   "principles": [
+    "P-22",
+    "P-23",
+    "P-09"
+   ],
+   "sweeps": [
+    "SW-22",
+    "SW-23"
+   ],
+   "refs": [
+    "FM-M7"
+   ],
+   "shapes": [
+    "se-response-unchecked",
+    "se-channel-plaintext-or-unauth",
+    "coprocessor-frame-trusted",
+    "card-response-trusted",
+    "pairing-secret-static"
+   ]
+  },
+  "isolation": {
+   "desc": "Kernel, syscall, secure-monitor, IPC and task isolation",
+   "principles": [
+    "P-08",
+    "P-14",
+    "P-21"
+   ],
+   "sweeps": [
+    "SW-08",
+    "SW-14"
+   ],
+   "refs": [],
+   "shapes": [
+    "syscall-arg-pointer",
+    "mpu-region",
+    "app-privilege",
+    "ipc-sender-unchecked",
+    "debug-function-exposed"
+   ]
+  },
+  "crypto-protocol": {
+   "desc": "Primitive misuse, side channels, curve and nonce handling, secure channels",
+   "principles": [
+    "P-16",
+    "P-06",
+    "P-04"
+   ],
+   "sweeps": [
+    "SW-16",
+    "SW-06",
+    "SW-04"
+   ],
+   "refs": [
+    "TX-07",
+    "TX-08",
+    "FM-A8"
+   ],
+   "shapes": [
+    "nonce-reuse-or-bias",
+    "non-constant-time",
+    "point-or-scalar-validation",
+    "kdf-weak",
+    "iv-or-key-reuse",
+    "secure-channel-auth",
+    "wrong-algorithm-or-parameter",
+    "signature-malleability",
+    "homebrew-construction",
+    "shared-context-clobber"
+   ]
+  },
+  "derivation-identity": {
+   "desc": "Seed, passphrase and derivation correctness (the right wallet)",
+   "principles": [
+    "P-17"
+   ],
+   "sweeps": [
+    "SW-17"
+   ],
+   "refs": [
+    "TX-06",
+    "TX-14",
+    "TX-17",
+    "TX-18"
+   ],
+   "shapes": [
+    "mnemonic-checksum",
+    "passphrase-handling",
+    "path-unconstrained",
+    "slip39-share-validation",
+    "wrong-key-or-fingerprint",
+    "seed-import-encoding",
+    "derivation-standard-implementation"
+   ]
+  },
+  "persisted-state": {
+   "desc": "Stored settings, backups, migrations and restore trust",
+   "principles": [
+    "P-19",
+    "P-26",
+    "P-07"
+   ],
+   "sweeps": [
+    "SW-19",
+    "SW-26"
+   ],
+   "refs": [],
+   "shapes": [
+    "backup-integrity-or-encryption",
+    "migration-or-upgrade-state",
+    "flash-wear-or-tear",
+    "settings-tamper",
+    "restore-trust",
+    "authenticator-counter-state"
+   ]
+  },
+  "boot-update": {
+   "desc": "Bootloader, firmware update and anti-rollback",
+   "principles": [
+    "P-20",
+    "P-10"
+   ],
+   "sweeps": [
+    "SW-20",
+    "SW-10"
+   ],
+   "refs": [],
+   "shapes": [
+    "signature-check-bypass",
+    "verify-execute-toctou",
+    "anti-rollback",
+    "image-header-parse",
+    "update-without-consent",
+    "partial-write-recovery",
+    "dev-mode-unlock"
+   ]
+  },
+  "release-supply-chain": {
+   "desc": "Release signing, verification tooling and build supply chain",
+   "principles": [
+    "P-15",
+    "P-02",
+    "P-01"
+   ],
+   "sweeps": [
+    "SW-15",
+    "SW-02",
+    "SW-01"
+   ],
+   "refs": [],
+   "shapes": [
+    "dependency-bump",
+    "toolchain-or-image-pin",
+    "ci-workflow-permissions",
+    "release-signing-or-verify",
+    "reproducible-build",
+    "submodule-or-vendored",
+    "secret-in-tree",
+    "build-config-guard"
+   ]
+  },
+  "attack-surface": {
+   "desc": "Interfaces, radios and debug paths left enabled",
+   "principles": [
+    "P-21",
+    "P-09",
+    "P-23",
+    "P-24",
+    "P-25"
+   ],
+   "sweeps": [
+    "SW-21",
+    "SW-09",
+    "SW-23"
+   ],
+   "refs": [],
+   "shapes": [
+    "debug-port-or-rdp",
+    "factory-or-test-hook",
+    "interface-left-enabled",
+    "feature-kill-switch",
+    "host-app-hardening"
+   ]
+  },
+  "physical-hardware": {
+   "desc": "Board, enclosure, chip-selection and fault-injection findings not visible in source",
+   "principles": [
+    "P-10",
+    "P-21"
+   ],
+   "sweeps": [],
+   "refs": [],
+   "shapes": [
+    "test-points-or-bus-exposed",
+    "tamper-detection",
+    "potting-or-enclosure",
+    "chip-choice",
+    "em-or-glitch"
+   ]
+  }
+ },
+ "rules": {
+  "P-01.ifdef-value-macro": "#ifdef/#ifndef on a value macro defeats a guard",
+  "P-01.dead-guard": "a guard that cannot fire in any build",
+  "P-01.linker-fallback": "linker resolves an insecure fallback symbol",
+  "P-02.submodule-fallback": "submodule #else path supplies an insecure fallback",
+  "P-15.unverified-fetch": "build-time fetch without pin and hash",
+  "P-15.vendor-blackbox": "opaque vendor stack at a security boundary",
+  "P-15.toolchain": "toolchain/compiler hazard or unpinned image",
+  "P-15.release-verify": "release/update verifier checks the wrong bytes or signer",
+  "P-15.secret-in-tree": "signing keys or secrets in the tree",
+  "P-03.hw-fallback": "hardware failure falls back to a PRNG or deterministic output",
+  "P-03.trng-status": "TRNG warmup/status flags ignored",
+  "P-03.fake-health-test": "trivial entropy assertion",
+  "P-03.assert-only": "fail-open shape 1: the check is an assert",
+  "P-03.error-no-return": "fail-open shape 2: error recorded, execution continues",
+  "P-03.ignored-return": "fail-open shape 3: return of a security function ignored",
+  "P-03.stub-validator": "fail-open shape 4: validator always succeeds",
+  "P-03.inverted-compare": "fail-open shape 5: comparator convention inverted",
+  "P-03.panic-on-input": "fail-open shape 1, panic form: unwrap/expect/index or uncaught exception on host input",
+  "P-03.default-allow": "fail-open shape 6: the default allows",
+  "P-04.mnemonic-entropy": "mnemonic from truncated or non-CSPRNG entropy",
+  "P-04.weak-kdf": "weak/unsalted KDF",
+  "P-04.static-iv": "static or repeated nonce/IV for symmetric encryption",
+  "P-05.bad-mixing": "TRNG mixed with a predictable PRNG",
+  "P-05.unreseeded": "unreseeded or fork-inherited PRNG state",
+  "P-16.ecdsa-nonce": "ECDSA nonce weak/reused/biased",
+  "P-16.validation": "low-S, curve-point, infinity/small-order checks",
+  "P-16.schnorr-musig": "BIP340/MuSig2 nonce binding or reuse; anti-exfil",
+  "P-16.homebrew": "homebrew construction, ECB, no domain separation, truncated MAC",
+  "P-16.spec-conformance": "Bitcoin hash/checksum/key parameter or cipher minimum differs from the spec",
+  "P-17.bip39-checksum": "BIP39 checksum skipped or wrong wordlist",
+  "P-17.bip32": "BIP32 hardened confusion, xpub exposure, path validation, fingerprint",
+  "P-17.passphrase": "passphrase KDF parameters or caching",
+  "P-17.slip39": "SLIP39 homebrew or share handling",
+  "P-17.bip85": "BIP85 wrong key or path",
+  "P-18.input-amounts": "unverified segwit/taproot input amounts",
+  "P-18.change-redirection": "change derivable but not within scan policy",
+  "P-18.classification-order": "output classified as change before verification completes",
+  "P-18.accounting-partition": "an output class escapes the totals",
+  "P-18.display-gaps": "signed field not rendered, truncated, or host display copy",
+  "P-18.psbt-parser": "PSBT/parser flaws and sighash flags",
+  "P-18.blind-signing": "blind signing not gated",
+  "P-18.false-claims": "security claim on a screen or in docs is false",
+  "P-18.missing-warning": "risky choice without a warning, or a warning that names the wrong risk",
+  "P-18.amount-rendering": "satoshi amount converted inexactly or shown in the wrong unit",
+  "P-18.identity-on-screen": "account, path or network shown is not the one used",
+  "P-06.secret-branch": "secret-dependent branch or index",
+  "P-06.non-ct-compare": "memcmp/== on secrets",
+  "P-07.elidable-memset": "plain memset elided",
+  "P-07.python-immutable": "secrets in immutable Python bytes/str",
+  "P-07.secret-copies": "secrets copied into caches/dumps/swap without lifecycle",
+  "P-07.wipe-every-exit": "secret not wiped on an error, cancel or early-return path",
+  "P-07.secret-on-screen": "secret readable on the display or left in the framebuffer",
+  "P-08.adjacent-keys": "keys adjacent to variable-length buffers",
+  "P-08.uninitialized": "uninitialized memory read out",
+  "P-08.upper-bound": "missing upper bound on caller-supplied length",
+  "P-08.dma": "DMA over-read",
+  "P-11.volatile-mmio": "missing volatile on MMIO",
+  "P-11.unbounded-copy": "unbounded copy or unchecked index",
+  "P-11.int-overflow": "integer overflow in length/offset arithmetic",
+  "P-11.lifetime": "use-after-free, double free, or a callback/queue/pointer outliving its owner",
+  "P-14.mp-buffer": "mp_obj_t buffer without length check",
+  "P-14.exposed-admin": "admin/debug function exposed to Python",
+  "P-14.assumption-mismatch": "each side assumes the other validated",
+  "P-09.struct-padding": "struct padding transmitted",
+  "P-09.host-offset-length": "host-controlled offset/length in an interface handler",
+  "P-09.debug-leak": "pointers/registers over a debug channel",
+  "P-09.tx-buffer-residue": "residue in shared TX buffers",
+  "P-22.plaintext-bus": "secrets in plaintext on the SE bus",
+  "P-22.no-channel-auth": "no encryption/MAC or static pairing secret",
+  "P-22.response-trusted": "SE response lengths/status trusted",
+  "P-22.rubber-stamp": "SE signs without policy/user presence",
+  "P-23.ble": "BLE pairing/GATT/app-layer auth/fragmentation",
+  "P-23.nfc": "NFC NDEF/APDU TLV confusion",
+  "P-23.qr": "QR/UR fragment and CBOR bombs",
+  "P-23.microsd": "microSD files parsed without limits/signature",
+  "P-12.eval-pickle": "eval/exec/pickle on untrusted data",
+  "P-12.random-module": "random instead of secrets",
+  "P-12.hardcoded-secret": "hardcoded secrets",
+  "P-13.shell": "shell injection",
+  "P-13.tempfile": "insecure temp files",
+  "P-13.path-traversal": "path traversal",
+  "P-13.privileges": "root daemons, world-writable files, PATH/LD_*",
+  "P-24.manifest": "exported/allowBackup/debuggable",
+  "P-24.keystore": "secrets outside Keystore",
+  "P-24.webview": "WebView bridges",
+  "P-24.leaks": "logs, clipboard, FLAG_SECURE",
+  "P-25.electron": "Electron flags, preload, openExternal, CSP",
+  "P-25.updater": "unsigned updater or plugin",
+  "P-25.webusb": "WebUSB/HID without filters; device data trusted",
+  "P-25.deeplink-ipc": "deep link/IPC sender validation",
+  "P-26.at-rest": "unencrypted storage or weak KDF",
+  "P-26.tls": "TLS disabled or unpinned",
+  "P-26.server-trust": "Electrum/SPV server trust",
+  "P-26.policy-validation": "descriptor/miniscript import without policy validation",
+  "P-26.persisted-state": "persisted settings/policies/counters read back without authentication",
+  "P-26.backup-media": "backup on removable media unauthenticated or weakly encrypted",
+  "P-10.single-boolean": "single-boolean critical check",
+  "P-10.no-redundancy": "glitchable counters, no redundant checks",
+  "P-19.counter": "attempt counter in RAM, non-monotonic or non-atomic",
+  "P-19.compare-and-kdf": "early-exit PIN compare or PIN key without SE secret",
+  "P-19.wipe-race": "wipe-on-fail faultable or factory reset leaves SE contents",
+  "P-19.duress": "duress/decoy paths distinguishable or leaky",
+  "P-19.per-operation-authz": "host command reveals or uses keys without unlock and confirmation",
+  "P-19.workflow-state": "multi-step flow accepts out-of-order messages or keeps state after cancel",
+  "P-19.session-lifetime": "unlock or session survives lock, idle timeout, disconnect or transport switch",
+  "P-19.temporary-seed-mode": "temporary or imported-seed mode leaks into the main wallet's state",
+  "P-20.boot-verify": "boot skips signature verification or verify/execute TOCTOU",
+  "P-20.anti-rollback": "no anti-rollback counter",
+  "P-20.update-parse": "update parsing bugs, unsigned DFU, dev-mode unlock",
+  "P-21.debug-port": "SWD/JTAG/RDP/APPROTECT/eFuse not set",
+  "P-21.factory-hooks": "protection only in docs; UART shells; factory hooks shipping"
+ },
+ "shape_aliases": {
+  "parser-resource/resource-leak": "resource-leak",
+  "parser-resource/allocation-leak": "resource-leak",
+  "parser-resource/allocator-boundary": "resource-leak",
+  "tx-bitcoin/spending-policy-enforcement": "spending-policy-enforcement",
+  "tx-bitcoin/signing-preimage-serialization": "signing-preimage-serialization",
+  "tx-bitcoin/hash-serialization-width": "signing-preimage-serialization",
+  "tx-bitcoin/message-prefix-serialization": "signing-preimage-serialization",
+  "tx-bitcoin/optional-signing-field-default": "signing-preimage-serialization",
+  "tx-bitcoin/message-signing-payload": "message-signing-bip322",
+  "tx-bitcoin/raw-hash-message-signing": "message-signing-bip322",
+  "tx-bitcoin/payment-request-binding": "payment-request-binding",
+  "secret-lifetime/credential-display-leak": "secret-on-screen",
+  "secret-lifetime/shoulder-surfing-exposure": "secret-on-screen",
+  "secret-lifetime/shoulder-surf-exposure": "secret-on-screen",
+  "secret-lifetime/automatic-secret-display": "secret-on-screen",
+  "secret-lifetime/secret-display-exposure": "secret-on-screen",
+  "secret-lifetime/display-remanence": "secret-on-screen",
+  "secret-lifetime/credential-length-disclosure": "secret-on-screen",
+  "secret-lifetime/plaintext-recovery-entry": "secret-on-screen",
+  "memory-safety/format-string": "format-string",
+  "memory-safety/alignment-fault": "alignment-ub",
+  "memory-safety/unaligned-access-ub": "alignment-ub",
+  "memory-safety/misaligned-access-ub": "alignment-ub",
+  "memory-safety/unaligned-access": "alignment-ub",
+  "memory-safety/unaligned-struct-cast": "alignment-ub",
+  "memory-safety/unaligned-buffer-fault": "alignment-ub",
+  "memory-safety/dma-buffer-alignment": "alignment-ub",
+  "memory-safety/type-confusion": "type-confusion",
+  "memory-safety/type-confusion-pointer-cast": "type-confusion",
+  "memory-safety/pointer-type-mismatch": "type-confusion",
+  "memory-safety/undefined-return-value": "undefined-behaviour",
+  "memory-safety/undefined-behaviour-c": "undefined-behaviour",
+  "memory-safety/sizeof-pointer-as-length": "undefined-behaviour",
+  "memory-safety/interrupt-task-data-race": "data-race",
+  "memory-safety/interrupt-race-on-shared-buffer": "data-race",
+  "memory-safety/uninitialized-pointer": "uninitialized-read",
+  "memory-safety/memory-region-overlap": "memory-region-overlap",
+  "tx-other-chains/exchange-contract-binding": "exchange-contract-binding",
+  "tx-other-chains/chain-address-checksum": "address-checksum",
+  "tx-other-chains/evm-address-checksum": "address-checksum",
+  "tx-other-chains/payment-request-binding": "payment-request-binding",
+  "derivation-identity/derivation-standard-implementation": "derivation-standard-implementation",
+  "persisted-state/authenticator-counter-state": "authenticator-counter-state",
+  "authz-pin/credential-policy-weak": "credential-policy",
+  "authz-pin/credential-length-ceiling": "credential-policy",
+  "authz-pin/pin-entry-observation": "pin-entry-observation",
+  "display-integrity/address-legibility": "address-legibility",
+  "crypto-protocol/keyslot-context-clobber": "shared-context-clobber",
+  "crypto-protocol/shared-crypto-context-race": "shared-context-clobber"
+ },
+ "scope": {
+  "note": "The skill audits transaction semantics for Bitcoin only (reference/PRINCIPLES.md, scope). A row is scope 'non-bitcoin' when its class is one of non_bitcoin_categories, or its class is one of semantic_categories and its mechanism or subject names another chain. Generic classes (memory-safety, fail-open, authz-pin and the rest) stay in scope whatever chain the code serves.",
+  "non_bitcoin_categories": [
+   "tx-other-chains"
+  ],
+  "semantic_categories": [
+   "display-integrity",
+   "crypto-protocol",
+   "derivation-identity",
+   "security-claims"
+  ],
+  "non_bitcoin_pattern": "\\b(ethereum|eth_\\w+|erc-?\\d+|eip-?\\d+|evm|gas|gwei|solana|spl|cardano|ada|stellar|ripple|xrp|tron|cosmos|tezos|monero|nem|eos|binance|bnb|polkadot|substrate|near|sui|aptos|ton|zcash|decred|litecoin|dogecoin|algorand|hedera|starknet|squads|web3|nft|chain.?id|injective|lisk|nano|zilliqa|waves|iota|kaspa|avalanche|polygon|arbitrum|optimism|ens|uniswap)\\b"
+ }
+}

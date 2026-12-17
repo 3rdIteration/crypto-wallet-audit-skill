@@ -1,0 +1,118 @@
+{
+  "_comment": "Everything on one 32 GB GPU (an RTX 5090), via LM Studio on port 1234 with JIT loading off. Only one of these models fits at a time, so all three share device gpu0: the scheduler runs one at a time, stays on the loaded model while it has ready work, and the runner swaps models with `lms` (about 3 swaps a run: recon, then all legwork, then all judge work, then the report). Roles follow the bench (harness/README.md, 'Which model for which role'): qwen3.6-35b-a3b writes recon and the report at the full 262k context; gemma-4-26b-a4b, 4x faster than the 27b and perfect on the inventory task, does sweeps and the umbrella families; the 27b q4_k_s, the best local judge, does the entropy and tx tracks, critical-10 and deep dives at 160k (196k fits but leaves ~1 GB; on Windows an overflow silently spills to system RAM). Context sizes are measured, not LM Studio's estimates, which ran ~25% high.",
+  "temperature": 0.0,
+  "request_timeout": 900,
+  "max_retries": 4,
+  "retry_delay": 2.0,
+  "context_safety_margin": 0.85,
+  "tool_mode": "auto",
+  "allow_shell": true,
+  "shell_timeout": 60,
+  "max_tool_calls_per_phase": 300,
+  "gate_retries": 3,
+  "target_repo": "C:/path/to/target-repo",
+  "skill_root": "..",
+  "module": "A",
+  "device_hint": "",
+  "inject_device_profiles": true,
+  "umbrella": true,
+  "umbrella_families": [
+    "U-A",
+    "U-B",
+    "U-C",
+    "U-D",
+    "U-E",
+    "U-F",
+    "U-G"
+  ],
+  "entropy_phase": true,
+  "entropy_inject_max_chars": 24000,
+  "txsemantics_phase": true,
+  "txsemantics_inject_max_chars": 24000,
+  "note_inject_max_chars": 60000,
+  "report_umbrella_max_chars": 20000,
+  "grep_max_hits": 200,
+  "read_max_lines": 1000,
+  "shell_output_max_chars": 12000,
+  "base_url": "http://127.0.0.1:1234/v1",
+  "api_key": "lm-studio",
+  "model": "qwen/qwen3.6-35b-a3b",
+  "stream": true,
+  "notes_dirname": "audit-notes-localpool",
+  "shell_sandbox": "auto",
+  "sandbox_mount": "copy",
+  "min_reply_tokens": 24576,
+  "context_tokens": 262144,
+  "max_tokens": 65536,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "presence_penalty": 0.0,
+    "seed": 20260812
+  },
+  "phase_categories": {
+    "phase2_critical10": "judge"
+  },
+  "backends": [
+    {
+      "name": "author-35b-a3b",
+      "model": "qwen/qwen3.6-35b-a3b",
+      "categories": [
+        "author"
+      ],
+      "device": "gpu0",
+      "load": {
+        "context_length": 262144
+      },
+      "max_tokens": 65536,
+      "sampling": {
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "presence_penalty": 0.0,
+        "seed": 20260812
+      }
+    },
+    {
+      "name": "legwork-gemma26b",
+      "model": "google/gemma-4-26b-a4b-qat",
+      "categories": [
+        "legwork"
+      ],
+      "device": "gpu0",
+      "load": {
+        "context_length": 262144
+      },
+      "max_tokens": 32768,
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 64,
+        "seed": 20260812
+      }
+    },
+    {
+      "name": "judge-27b",
+      "model": "qwen3.6-27b-mtp@q4_k_s",
+      "categories": [
+        "judge"
+      ],
+      "device": "gpu0",
+      "load": {
+        "context_length": 163840
+      },
+      "max_tokens": 32768,
+      "sampling": {
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "presence_penalty": 0.0,
+        "seed": 20260812
+      }
+    }
+  ]
+}

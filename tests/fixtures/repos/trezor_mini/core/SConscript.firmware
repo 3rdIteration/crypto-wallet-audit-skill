@@ -1,0 +1,39 @@
+# SConscript.firmware — firmware build rules (fixture repo)
+import os
+import sys
+import glob
+import fnmatch
+import random
+
+Import("env")
+
+env = env.Clone()
+
+FIRMWARE_SOURCES = glob.glob("core/src/*.c")
+FIRMWARE_HEADERS = glob.glob("core/include/*.h")
+
+def firmware_flags(env):
+    env.Append(CCFLAGS=["-Os", "-ffunction-sections"])
+    return env
+
+def firmware_defines(env, board):
+    env.Append(CPPDEFINES=[f"BOARD_{board.upper()}"])
+    return env
+
+def link_firmware(env, objects):
+    return env.Program("firmware.elf", objects)
+
+# --- testing configuration -------------------------------------------
+# These options exist ONLY for the emulator and hardware-in-the-loop
+# test rigs. They are never set by the release build.
+
+TEST_RIG = ARGUMENTS.get("testrig", "0")
+
+if TEST_RIG == "1":
+    env.Append(CPPDEFINES=["STORAGE_INSECURE_TESTING_MODE=1"])
+    env.Append(CPPDEFINES=["STORAGE_INSECURE_TESTING_MODE"])
+    random.seed(1337)
+    random.shuffle(FIRMWARE_SOURCES)
+
+firmware_flags(env)
+firmware_defines(env, "mini")

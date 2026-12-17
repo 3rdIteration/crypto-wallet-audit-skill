@@ -1,0 +1,29 @@
+# SECURITY AUDIT IN PROGRESS — MANDATORY WORKFLOW
+# (Copy this file to the TARGET repository root as AGENTS.md, set SKILL_DIR below,
+#  and delete these comment lines. Generic agents read AGENTS.md every session —
+#  a one-time "read SKILL.md" instruction decays; this file does not.)
+
+You are auditing THIS repository using the **crypto-wallet-security-audit** skill.
+
+SKILL_DIR: <ABSOLUTE_PATH_TO_SKILL>   # e.g. C:/Users/you/Documents/GitHub/crypto-wallet-audit-skill
+
+## Before anything else — every session, without exception
+
+1. Read `SKILL_DIR/SKILL.md` IN FULL.
+2. Read `SKILL_DIR/runbook/RUNBOOK.md` IN FULL.
+3. Read the module matching this target (table in SKILL.md) and `SKILL_DIR/reference/REGEX_SWEEPS.md`.
+4. If `audit-notes/` already exists, read `stack-profile.md`, `sweeps.md`, `entropy.md`, `tx-semantics.md`, and `findings.md` and RESUME from the first incomplete phase — do not restart.
+
+## Non-negotiables (the files above govern; this is the summary)
+
+- Phases run IN ORDER: 0 recon → 1 sweeps → 2 critical-path (BEGINS with the **Critical 10** fast pass) → 2b entropy layers (M/O/A/T) → 2c transaction semantics (binding & coverage) → 3 deep dives → (3b subagent/umbrella, optional) → 4 report.
+- All state goes in `audit-notes/`: `stack-profile.md`, `sweeps.md`, `entropy.md`, `tx-semantics.md`, `findings.md`, `report.md`. Do NOT rename, split, or restructure them.
+- No finding without `file:line` + verbatim quote. UNVERIFIED (with the missing artifact named) when a trace can't complete.
+- Sweeps run AS WRITTEN, over the WHOLE tree — `external/`, `third_party/`, and submodules included.
+- Every applicable SW family gets a `sweeps.md` section — zero hits counts; a missing section does not.
+- The report must contain the **Critical 10**, verbatim, each with `file:line` evidence, the **entropy source analysis (M/O/A/T)** with all four layers accounted for, the **transaction semantics** section, plus the coverage statement for all 26 principles with evidence per "applied".
+- Severity floors: predictable-key-material risks in a build that ships today **never below High**; dead guards masked only by build rules are `build-change` hardening notes (**ceiling Info**); unverified build/link resolutions are **UNVERIFIED (capped at Low)** — never High on an unread build.
+- Positive claims ("verified", "robust") need the same evidence as findings and must not contradict them.
+- If you catch yourself skipping phases, renaming artifacts, or improvising structure: STOP. Re-read the runbook. Resume properly.
+
+The audit is complete only when the **Definition of Done** in SKILL.md passes.

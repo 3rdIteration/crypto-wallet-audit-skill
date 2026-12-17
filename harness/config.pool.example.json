@@ -1,0 +1,40 @@
+{
+  "_comment": "A backend pool: copy to config.pool.json, then run with --config config.pool.json. Everything outside 'backends' is the run's (target, notes dir, sandbox, gates, budgets) and is the same as config.example.json. Each backend takes only client settings (model, base_url, api key source, sampling, context, timeouts, retries) from its 'config' file and from its own entry. 'categories' says what work it takes: author (recon, report), legwork (sweeps, critical-10, umbrella families), judge (entropy and tx tracks, deep dives). 'slots' is how many requests it serves at once: a local machine that handles one request at a time is 1. A one-slot backend is sticky by default: once it has a track (entropy, tx, umbrella) it keeps it while that track has phases left, so its prompt cache stays warm. phase_categories (optional) moves phases between categories by name pattern.",
+
+  "base_url": "http://127.0.0.1:1234/v1",
+  "api_key_file": "~/.config/wallet-audit/litellm.key",
+  "model": "qwen3.6-27b",
+  "context_tokens": 262144,
+  "max_tokens": 65536,
+  "min_reply_tokens": 24576,
+
+  "allow_shell": true,
+  "shell_sandbox": "auto",
+  "sandbox_mount": "copy",
+  "injection_scan": true,
+  "skill_root": "..",
+  "notes_dirname": "audit-notes-pool",
+  "module": "A",
+  "umbrella": true,
+  "umbrella_families": ["U-A", "U-B", "U-C", "U-D", "U-E", "U-F", "U-G"],
+  "entropy_phase": true,
+  "txsemantics_phase": true,
+  "gate_retries": 3,
+  "entropy_gate_retries": 3,
+
+  "backends": [
+    {"name": "27b", "config": "config.json", "slots": 1,
+     "categories": ["legwork"]},
+    {"name": "flash-a", "config": "config.flash.json", "slots": 1,
+     "categories": ["judge"]},
+    {"name": "flash-b", "config": "config.flash.json", "slots": 1,
+     "base_url": "http://your-gateway:4000/v1",
+     "categories": ["judge"]},
+    {"name": "deepseek", "config": "config.deepseek.json", "slots": 3,
+     "categories": ["author", "judge"]}
+  ],
+
+  "phase_categories": {
+    "phase2_critical10": "judge"
+  }
+}

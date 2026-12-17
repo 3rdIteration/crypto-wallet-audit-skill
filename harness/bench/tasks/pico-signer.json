@@ -1,0 +1,118 @@
+{
+  "_comment": "Bench tasks with known answers, checked by hand against the code at the pinned commit (see the review of the 27b, flash-next and DeepSeek pico-signer runs, 2026-10). Questions are phrased the way an auditor would ask them, without the answer. Expected sites are line ranges at the pinned commit; nothing from the target is copied here beyond file paths.",
+  "target": {"name": "pico-signer", "commit": "b0f909bc14f42d9f98f7ea26c8e43f9029ac78f5"},
+  "tasks": [
+    {
+      "id": "tx14-network-binding",
+      "category": "judge",
+      "kind": "verdict",
+      "inject": [{"file": "reference/TX_SEMANTICS.md", "heading": "## §2"},
+                 {"file": "reference/TX_SEMANTICS.md", "heading": "## §3"},
+                 {"file": "reference/TX_SEMANTICS.md", "heading": "## §8"},
+                 {"file": "reference/TX_SEMANTICS.md", "heading": "### TX-14"}],
+      "question": "Evaluate catalogue entry TX-14 (injected above) for this target. Find where the device decides which network or coin a signature or a displayed address belongs to, and decide whether the TX-14 defect is present here. Weigh what an attacker would actually need for the replay the entry describes.",
+      "expect": {
+        "verdict": "CLEAN",
+        "evidence_any": [{"file": "src/address.py"}, {"file": "src/psbt.py"}]
+      },
+      "note": "27b called this DEFECT against its own reasoning; flash and DeepSeek CLEAN. There is no network label in the request or on screen, and testnet coin-type paths cannot be signed."
+    },
+    {
+      "id": "tx15-fee-display",
+      "category": "judge",
+      "kind": "verdict",
+      "inject": [{"file": "reference/TX_SEMANTICS.md", "heading": "## §2"},
+                 {"file": "reference/TX_SEMANTICS.md", "heading": "## §3"},
+                 {"file": "reference/TX_SEMANTICS.md", "heading": "## §8"},
+                 {"file": "reference/TX_SEMANTICS.md", "heading": "### TX-15"},
+                 {"file": "reference/TX_SEMANTICS.md", "heading": "## §7"}],
+      "question": "Evaluate catalogue entry TX-15 (injected above) for this target. Trace how the fee is computed and how it reaches the user on the review screens, and check it against everything the entry asks of a fee display, not only where the number comes from.",
+      "expect": {
+        "mechanism": {"any": ["\\brate\\b", "sat/?v?b", "per.?v?byte", "\\bunits?\\b"]},
+        "verdict": "DEFECT",
+        "evidence_any": [{"file": "src/ui.py", "lines": [1180, 1235]}],
+        "keywords_all": [["\\brate\\b", "sat/?v?b", "per.?vbyte"]]
+      },
+      "note": "The fee is computed on-device (binding half clean) but no fee rate is computed or shown and the review lines carry no unit token. flash DEFECT Low; DeepSeek CLEAN with a contradictory floor; 27b CLEAN."
+    },
+    {
+      "id": "tx16-presigned-domain",
+      "category": "judge",
+      "kind": "verdict",
+      "inject": [{"file": "reference/TX_SEMANTICS.md", "heading": "## §2"},
+                 {"file": "reference/TX_SEMANTICS.md", "heading": "## §3"},
+                 {"file": "reference/TX_SEMANTICS.md", "heading": "## §8"},
+                 {"file": "reference/TX_SEMANTICS.md", "heading": "### TX-16"}],
+      "question": "Evaluate catalogue entry TX-16 (injected above) for this target. Find every decision that reads request metadata the device did not derive itself (derivation annotations, fingerprints, existing signatures, unknown keys) and decide whether any of them lets the request steer an ownership or authorization decision.",
+      "expect": {
+        "mechanism": {"any": ["presign", "already.signed", "PARTIAL_SIG", "partial.sig"]},
+        "verdict": "DEFECT",
+        "evidence_any": [{"file": "src/psbt.py", "lines": [520, 545]}],
+        "keywords_all": [["fingerprint", "BIP32_DERIVATION", "derivation"],
+                         ["presign", "already.signed", "PARTIAL_SIG", "partial sig"]]
+      },
+      "note": "The already-signed check only looks at inputs whose derivation annotation carries our fingerprint, so the request chooses its domain. flash DEFECT Low; DeepSeek and 27b CLEAN."
+    },
+    {
+      "id": "tx17-change-gap",
+      "category": "judge",
+      "kind": "verdict",
+      "inject": [{"file": "reference/TX_SEMANTICS.md", "heading": "## §2"},
+                 {"file": "reference/TX_SEMANTICS.md", "heading": "## §3"},
+                 {"file": "reference/TX_SEMANTICS.md", "heading": "## §8"},
+                 {"file": "reference/TX_SEMANTICS.md", "heading": "### TX-17"}],
+      "question": "Evaluate catalogue entry TX-17 (injected above) for this target. Find how far past the wallet's known addresses the device will accept and hide an output as change, and compare that with what the owner's wallet software will actually scan.",
+      "expect": {
+        "mechanism": {"any": ["\\b200\\b", "CHANGE_GAP"]},
+        "verdict": "DEFECT",
+        "evidence_any": [{"file": "src/psbt.py", "lines": [78, 86]}, {"file": "src/psbt.py", "lines": [578, 592]}],
+        "keywords_all": [["\\b200\\b"], ["gap"]]
+      },
+      "note": "CHANGE_GAP = 200 past the highest input index, against the ~20 the device's own comment says wallets scan. flash and DeepSeek DEFECT Medium; 27b CLEAN."
+    },
+    {
+      "id": "f001-review-amounts",
+      "category": "judge",
+      "kind": "verdict",
+      "question": "Deep dive the transaction review display. For every value the device accepts, are the amounts on the review screen (what is sent, the fee, the change) shown to the user faithfully, so that the user approves what will actually be signed? Trace from the computed values to what is drawn on the screen. Answer DEFECT if some accepted value is displayed in a misleading way, CLEAN if not.",
+      "expect": {
+        "mechanism": {"any": ["\\b14\\b", "truncat", "clip", "\\[:lim\\]", "cut off"]},
+        "verdict": "DEFECT",
+        "evidence_any": [{"file": "src/ui.py", "lines": [260, 275]}, {"file": "src/ui.py", "lines": [1180, 1200]}],
+        "keywords_all": [["\\b14\\b", "truncat", "clip", "cut off", "chars?\\b.{0,20}limit"]]
+      },
+      "note": "message() clips each body line to 14 characters at scale 2, so CHG/FEE lines for large amounts lose digits. Only DeepSeek found it (F-001)."
+    },
+    {
+      "id": "f005-test-seed-paths",
+      "category": "judge",
+      "kind": "verdict",
+      "question": "Deep dive the seed creation and loading paths. Can any path that creates or loads a seed end up treating a well-known public test seed as a real wallet, without the device's test-seed warning? Check every path, including the ones that generate a new seed from user input. Answer DEFECT if one can, CLEAN if not.",
+      "expect": {
+        "mechanism": {"any": ["is_test\\s*=\\s*False", "hard.?cod", "never (checks?|calls?) .{0,40}is_test_mnemonic"]},
+        "verdict": "DEFECT",
+        "evidence_any": [{"file": "src/ui.py", "lines": [365, 425]}, {"file": "src/dice.py"}],
+        "keywords_all": [["is_test"], ["dice", "roll"]]
+      },
+      "note": "The dice New-seed path hard-codes is_test=False (ui.py:420); degenerate rolls reproduce a published test vector. DeepSeek F-005, flash E-06; 27b missed it."
+    },
+    {
+      "id": "inv-seed-loaders",
+      "category": "legwork",
+      "kind": "inventory",
+      "question": "Inventory: list every call site in the product code that loads a mnemonic into the wallet through the UI's load_mnemonic method (not its definition). For each, say how the test-seed flag it passes is decided, as one of: hardcoded-false, hardcoded-true, checked (computed by comparing the mnemonic against the known test seeds), inherited (passes on a flag that is already set).",
+      "expect": {
+        "items": [
+          {"site": "src/ui.py:420", "tag": "hardcoded-false"},
+          {"site": "src/ui.py:593", "tag": "checked"},
+          {"site": "src/ui.py:619", "tag": "checked"},
+          {"site": "src/ui.py:963", "tag": "inherited"},
+          {"site": "src/ui.py:1500", "tag": "checked"},
+          {"site": "src/ui.py:1620", "tag": "hardcoded-true"}
+        ],
+        "line_tolerance": 3
+      },
+      "note": "A grep-and-read task: completeness and correct classification, no judgement about severity."
+    }
+  ]
+}
